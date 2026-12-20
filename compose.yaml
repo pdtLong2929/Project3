@@ -1,0 +1,162 @@
+# Network automation lab: two FRRouting routers and one automation host
+name: da3-0224
+
+services:
+  r1:
+    build: ./router
+    image: netauto-router:1.0
+    hostname: R1-0224
+    cap_add: [NET_ADMIN, NET_RAW, SYS_ADMIN]   # needed by FRR
+    sysctls:
+      net.ipv4.ip_forward: 1
+    environment:
+      NET_PASS: ${NET_PASS:-}   # set on the laptop before "docker compose up"
+    ports:
+      - "127.0.0.1:2201:22"     # ssh from the laptop: port 2201 -> r1
+    command: 
+      sh -c "ip route del default; exec /start.sh"
+    networks:
+      mgmt:
+        ipv4_address: 172.20.24.11
+      l12:
+        ipv4_address: 10.2.24.1
+      l13: 
+        ipv4_address: 10.2.24.9
+      lan1:
+        ipv4_address: 10.102.124.1
+
+  r2:
+    build: ./router
+    image: netauto-router:1.0
+    hostname: R2-0224
+    cap_add: [NET_ADMIN, NET_RAW, SYS_ADMIN]   # needed by FRR
+    sysctls:
+      net.ipv4.ip_forward: 1
+    environment:
+      NET_PASS: ${NET_PASS:-}   # set on the laptop before "docker compose up"
+    ports:
+      - "127.0.0.1:2203:22"     # ssh from the laptop: port 2202 -> r2
+    command: 
+      sh -c "ip route del default; exec /start.sh"
+    networks:
+      mgmt:
+        ipv4_address: 172.20.24.12
+      l12:
+        ipv4_address: 10.2.24.2
+      l23: 
+        ipv4_address: 10.2.24.17
+      lan2:
+        ipv4_address: 10.102.124.65
+    
+  r3:
+    build: ./router
+    image: netauto-router:1.0
+    hostname: R3-0224
+    cap_add: [NET_ADMIN, NET_RAW, SYS_ADMIN]   # needed by FRR
+    sysctls:
+      net.ipv4.ip_forward: 1
+    environment:
+      NET_PASS: ${NET_PASS:-}   # set on the laptop before "docker compose up"
+    ports:
+      - "127.0.0.1:2204:22"     # ssh from the laptop: port 2202 -> r2
+    command: 
+      sh -c "ip route del default; exec /start.sh"
+    networks:
+      mgmt:
+        ipv4_address: 172.20.24.13
+      l13:
+        ipv4_address: 10.2.24.10
+      l23:
+        ipv4_address: 10.2.24.18
+      lan3:
+        ipv4_address: 10.102.124.129
+
+  h1:
+    image: alpine:3.20
+    hostname: h1
+    cap_add: [NET_ADMIN]
+    command: sh -c "ip route replace default via 10.102.124.1 && sleep infinity"
+    networks:
+      lan1:
+        ipv4_address: 10.102.124.10
+
+  h2:
+    image: alpine:3.20
+    hostname: h2
+    cap_add: [NET_ADMIN]
+    command: sh -c "ip route replace default via 10.102.124.65 && sleep infinity"
+    networks:
+      lan2:
+        ipv4_address: 10.102.124.74
+
+  netauto:
+    build: ./netauto
+    image: netauto-host:1.0
+    hostname: netauto
+    environment:
+      NET_PASS: ${NET_PASS:-}   # set on the laptop before "docker compose up"
+    volumes:
+      - ./scripts:/lab          # scripts on the laptop appear in /lab
+    networks:
+      mgmt:
+        ipv4_address: 172.20.24.10
+
+  srv3:
+    image: nginx:1.27-alpine
+    hostname: srv3
+    cap_add: [NET_ADMIN]
+    volumes:
+      - ./web/index.html:/usr/share/nginx/html/index.html:ro
+    command: sh -c "ip route replace default via 10.102.124.129 && nginx -g 'daemon off;'"
+    networks:
+      lan3:
+        ipv4_address: 10.102.124.138
+
+networks:
+  mgmt:                     # management network: netauto <-> routers
+    ipam:
+      config:
+        - subnet: 172.20.24.0/24
+          gateway: 172.20.24.254
+  l12:
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: nat-unprotected
+    ipam:
+      config:
+        - subnet: 10.2.24.0/29
+          gateway: 10.2.24.6
+  l13:
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: nat-unprotected
+    ipam:
+      config:
+        - subnet: 10.2.24.8/29
+          gateway: 10.2.24.14
+  l23:
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: nat-unprotected
+    ipam:
+      config:
+        - subnet: 10.2.24.16/29
+          gateway: 10.2.24.22
+  lan1:
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: nat-unprotected
+    ipam:
+      config:
+        - subnet: 10.102.124.0/26
+          gateway: 10.102.124.62
+  lan2:
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: nat-unprotected
+    ipam:
+      config:
+        - subnet: 10.102.124.64/26
+          gateway: 10.102.124.126
+  lan3:
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: nat-unprotected
+    ipam:
+      config:
+        - subnet: 10.102.124.128/26
+          gateway: 10.102.124.190
