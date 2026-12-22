@@ -1,0 +1,13 @@
+{# Template cấu hình FRR cho một router. Biến: r (router trong inventory), ospf.
+   Không đặt hostname ở đây: hostname lấy từ compose.yaml, verify.py sẽ so với inventory. #}
+interface lo
+ ip address {{ r.loopback }}/32
+!
+router ospf
+ ospf router-id {{ r.loopback }}
+{% for link in r.links %}
+ network {{ link.network }} area {{ ospf.area }}
+{% endfor %}
+ network {{ r.lan.network }} area {{ ospf.area }}
+ network {{ r.loopback }}/32 area {{ ospf.area }}
+!
