@@ -1,24 +1,57 @@
-# Lab inventory: one entry per router.
-#   host           management IP that the scripts connect to
-#   loopback       loopback address configured in Part B
-#   ospf_networks  networks advertised into OSPF area 0 in Part B
+# Inventory của nhóm K = 0224 (X = 2, Y = 24).
+# Toàn bộ dữ liệu riêng của từng router nằm ở đây; các script không ghi cứng địa chỉ nào.
+# Khóa 'host' và 'loopback' giữ cùng tên với inventory của bộ lab để devices.py dùng lại được.
+#   host       địa chỉ mgmt mà script SSH vào
+#   hostname   tên router (khớp khóa hostname: trong compose.yaml)
+#   loopback   địa chỉ loopback (/32), cũng là router ID OSPF
+#   lan        mạng LAN của router và máy trạm nối vào
+#   links      các link tới router khác; neighbor và neighbor_address dùng cho verify.py
+# Mật khẩu KHÔNG nằm trong file này: devices.py đọc biến môi trường NET_PASS.
+
+group: "0224"
+
+ospf:
+  area: 0
+
 routers:
   r1:
-    host: 172.30.10.11
-    loopback: 1.1.1.1
-    ospf_networks:
-      - 10.0.12.0/24
-  r2:
-    host: 172.30.10.12
-    loopback: 2.2.2.2
-    ospf_networks:
-      - 10.0.12.0/24
+    host: 172.20.24.11
+    hostname: R1-0224
+    loopback: 10.102.24.1
+    lan:
+      name: lan1
+      network: 10.102.124.0/26
+      address: 10.102.124.1
+      host: h1
+      host_ip: 10.102.124.10
+    links:
+      - {name: l12, network: 10.2.24.0/29, address: 10.2.24.1, neighbor: r2, neighbor_address: 10.2.24.2}
+      - {name: l13, network: 10.2.24.8/29, address: 10.2.24.9, neighbor: r3, neighbor_address: 10.2.24.10}
 
-# Part C: NETCONF device (Netopeer2). It stores configuration, it does not route.
-netconf:
-  nc1:
-    host: 172.30.10.20
-    interfaces:
-      - name: lo1
-        ip: 1.1.1.1
-        prefix: 32
+  r2:
+    host: 172.20.24.12
+    hostname: R2-0224
+    loopback: 10.102.24.2
+    lan:
+      name: lan2
+      network: 10.102.124.64/26
+      address: 10.102.124.65
+      host: h2
+      host_ip: 10.102.124.74
+    links:
+      - {name: l12, network: 10.2.24.0/29, address: 10.2.24.2, neighbor: r1, neighbor_address: 10.2.24.1}
+      - {name: l23, network: 10.2.24.16/29, address: 10.2.24.17, neighbor: r3, neighbor_address: 10.2.24.18}
+
+  r3:
+    host: 172.20.24.13
+    hostname: R3-0224
+    loopback: 10.102.24.3
+    lan:
+      name: lan3
+      network: 10.102.124.128/26
+      address: 10.102.124.129
+      host: srv3
+      host_ip: 10.102.124.138
+    links:
+      - {name: l13, network: 10.2.24.8/29, address: 10.2.24.10, neighbor: r1, neighbor_address: 10.2.24.9}
+      - {name: l23, network: 10.2.24.16/29, address: 10.2.24.18, neighbor: r2, neighbor_address: 10.2.24.17}
