@@ -1,4 +1,4 @@
-# Network automation lab: two FRRouting routers and one automation host
+# Đồ án 3 (da3-0224): 3 router FRRouting, 3 máy trạm và 1 máy điều khiển netauto
 name: da3-0224
 
 services:
@@ -35,7 +35,7 @@ services:
     environment:
       NET_PASS: ${NET_PASS:-}   # set on the laptop before "docker compose up"
     ports:
-      - "127.0.0.1:2203:22"     # ssh from the laptop: port 2202 -> r2
+      - "127.0.0.1:2203:22"     # ssh from the laptop: port 2203 -> r2
     command: 
       sh -c "ip route del default; exec /start.sh"
     networks:
@@ -58,7 +58,7 @@ services:
     environment:
       NET_PASS: ${NET_PASS:-}   # set on the laptop before "docker compose up"
     ports:
-      - "127.0.0.1:2204:22"     # ssh from the laptop: port 2202 -> r2
+      - "127.0.0.1:2204:22"     # ssh from the laptop: port 2204 -> r3
     command: 
       sh -c "ip route del default; exec /start.sh"
     networks:

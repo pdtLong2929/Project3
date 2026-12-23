@@ -1,0 +1,29 @@
+$ docker compose exec netauto python3 /lab/verify.py --save
+[WAIT] Lần thử 1/10: còn 15 mục chưa đạt, thử lại sau 6s...
+[WAIT] Lần thử 2/10: còn 15 mục chưa đạt, thử lại sau 6s...
+[WAIT] Lần thử 3/10: còn 15 mục chưa đạt, thử lại sau 6s...
+[WAIT] Lần thử 4/10: còn 13 mục chưa đạt, thử lại sau 6s...
+[PASS] R1-0224 hostname: R1-0224
+[PASS] R1-0224 OSPF neighbors Full: 10.102.24.2, 10.102.24.3
+[PASS] R1-0224 OSPF route tới loopback R2-0224 (10.102.24.2/32)
+[PASS] R1-0224 OSPF route tới LAN R2-0224 (10.102.124.64/26)
+[PASS] R1-0224 OSPF route tới loopback R3-0224 (10.102.24.3/32)
+[PASS] R1-0224 OSPF route tới LAN R3-0224 (10.102.124.128/26)
+[PASS] R2-0224 hostname: R2-0224
+[PASS] R2-0224 OSPF neighbors Full: 10.102.24.1, 10.102.24.3
+[PASS] R2-0224 OSPF route tới loopback R1-0224 (10.102.24.1/32)
+[PASS] R2-0224 OSPF route tới LAN R1-0224 (10.102.124.0/26)
+[PASS] R2-0224 OSPF route tới loopback R3-0224 (10.102.24.3/32)
+[PASS] R2-0224 OSPF route tới LAN R3-0224 (10.102.124.128/26)
+[PASS] R3-0224 hostname: R3-0224
+[PASS] R3-0224 OSPF neighbors Full: 10.102.24.1, 10.102.24.2
+[PASS] R3-0224 OSPF route tới loopback R1-0224 (10.102.24.1/32)
+[PASS] R3-0224 OSPF route tới LAN R1-0224 (10.102.124.0/26)
+[PASS] R3-0224 OSPF route tới loopback R2-0224 (10.102.24.2/32)
+[PASS] R3-0224 OSPF route tới LAN R2-0224 (10.102.124.64/26)
+[PASS] R1-0224 save: đã lưu cấu hình (write memory)
+[PASS] R2-0224 save: đã lưu cấu hình (write memory)
+[PASS] R3-0224 save: đã lưu cấu hình (write memory)
+RESULT: PASS
+$ echo $?
+0

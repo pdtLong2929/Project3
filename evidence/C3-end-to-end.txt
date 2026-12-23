@@ -1,0 +1,28 @@
+$ docker compose exec h1 ping -c 3 10.102.124.74
+PING 10.102.124.74 (10.102.124.74): 56 data bytes
+64 bytes from 10.102.124.74: seq=0 ttl=62 time=0.155 ms
+64 bytes from 10.102.124.74: seq=1 ttl=62 time=0.315 ms
+64 bytes from 10.102.124.74: seq=2 ttl=62 time=0.315 ms
+
+--- 10.102.124.74 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 0.155/0.261/0.315 ms
+
+$ docker compose exec h1 wget -qO- http://10.102.124.138
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Đồ án 3 - Nhóm 0224</title>
+</head>
+<body>
+  <h1>Nhóm 0224</h1>
+  <p>Đồ án 3: Tự động hóa mạng trên nền container (CSC11004)</p>
+</body>
+</html>
+
+$ docker compose exec h1 traceroute -n 10.102.124.138
+traceroute to 10.102.124.138 (10.102.124.138), 30 hops max, 46 byte packets
+ 1  10.102.124.1  0.004 ms  0.001 ms  0.000 ms
+ 2  10.2.24.10  0.001 ms  0.001 ms  0.001 ms
+ 3  10.102.124.138  0.000 ms  0.001 ms  0.001 ms

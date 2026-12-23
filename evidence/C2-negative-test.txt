@@ -1,0 +1,27 @@
+# Sửa sai lan.network của r3 trong scripts/inventory.yaml:
+#   10.102.124.128/26 -> 10.102.124.192/26
+
+$ docker compose exec netauto python3 /lab/verify.py --attempts 2 --interval 2 --save
+[WAIT] Lần thử 1/2: còn 2 mục chưa đạt, thử lại sau 2s...
+[PASS] R1-0224 hostname: R1-0224
+[PASS] R1-0224 OSPF neighbors Full: 10.102.24.2, 10.102.24.3
+[PASS] R1-0224 OSPF route tới loopback R2-0224 (10.102.24.2/32)
+[PASS] R1-0224 OSPF route tới LAN R2-0224 (10.102.124.64/26)
+[PASS] R1-0224 OSPF route tới loopback R3-0224 (10.102.24.3/32)
+[FAIL] R1-0224 OSPF route tới LAN R3-0224 (10.102.124.192/26): không thấy
+[PASS] R2-0224 hostname: R2-0224
+[PASS] R2-0224 OSPF neighbors Full: 10.102.24.1, 10.102.24.3
+[PASS] R2-0224 OSPF route tới loopback R1-0224 (10.102.24.1/32)
+[PASS] R2-0224 OSPF route tới LAN R1-0224 (10.102.124.0/26)
+[PASS] R2-0224 OSPF route tới loopback R3-0224 (10.102.24.3/32)
+[FAIL] R2-0224 OSPF route tới LAN R3-0224 (10.102.124.192/26): không thấy
+[PASS] R3-0224 hostname: R3-0224
+[PASS] R3-0224 OSPF neighbors Full: 10.102.24.1, 10.102.24.2
+[PASS] R3-0224 OSPF route tới loopback R1-0224 (10.102.24.1/32)
+[PASS] R3-0224 OSPF route tới LAN R1-0224 (10.102.124.0/26)
+[PASS] R3-0224 OSPF route tới loopback R2-0224 (10.102.24.2/32)
+[PASS] R3-0224 OSPF route tới LAN R2-0224 (10.102.124.64/26)
+[INFO] Không lưu cấu hình vì kiểm tra chưa đạt.
+RESULT: FAIL
+$ echo $?
+1

@@ -10,8 +10,6 @@ Nhóm **K = 0224** (X = 2, Y = 24)
 
 Mạng gồm 3 router FRRouting nối tam giác chạy OSPF, 3 máy trạm (h1, h2, srv3) và máy điều khiển `netauto`, dựng bằng Docker Compose. Các script Python cấu hình, kiểm tra, sao lưu và khôi phục mạng.
 
-> **Ghi chú cho nhóm (xóa khi nộp):** các lệnh chạy script bên dưới giả định `compose.yaml` gắn thư mục `scripts/` vào container `netauto` tại `/work/scripts` và truyền `NET_PASS` qua biến môi trường. Nếu `compose.yaml` thực tế khác, sửa đường dẫn ở mục 3 đến 6 cho khớp.
-
 ## Yêu cầu môi trường
 
 - Docker Engine 28 trở lên và Docker Compose v2 (kiểm tra: `docker version`, `docker compose version`).
@@ -88,7 +86,7 @@ Kết quả mong đợi: 7 container chạy, 7 mạng của project `da3-0224`; 
 Chạy trước mỗi lần thay đổi cấu hình:
 
 ```
-docker compose exec netauto python3 /work/scripts/backup.py
+docker compose exec netauto python3 /lab/backup.py
 ```
 
 Kết quả: các file `scripts/backups/<hostname>-<thời gian>.cfg` cho từng router (ví dụ `R1-0224-20261219-214820.cfg`).
@@ -96,7 +94,7 @@ Kết quả: các file `scripts/backups/<hostname>-<thời gian>.cfg` cho từng
 ### 3. Xem cấu hình sẽ áp dụng (Phần B)
 
 ```
-docker compose exec netauto python3 /work/scripts/deploy.py --dry-run
+docker compose exec netauto python3 /lab/deploy.py --dry-run
 ```
 
 Chỉ in cấu hình, không kết nối router.
@@ -104,7 +102,7 @@ Chỉ in cấu hình, không kết nối router.
 ### 4. Áp dụng cấu hình (Phần B)
 
 ```
-docker compose exec netauto python3 /work/scripts/deploy.py
+docker compose exec netauto python3 /lab/deploy.py
 ```
 
 Mỗi router in `[OK]`. Nếu router trả về dòng bắt đầu bằng `%` thì script in `[FAIL]` kèm dòng lỗi và thoát với mã khác 0. Script **không lưu** cấu hình. Chạy lại lần nữa vẫn không lỗi.
@@ -112,7 +110,7 @@ Mỗi router in `[OK]`. Nếu router trả về dòng bắt đầu bằng `%` th
 ### 5. Kiểm tra và lưu (Phần C)
 
 ```
-docker compose exec netauto python3 /work/scripts/verify.py
+docker compose exec netauto python3 /lab/verify.py
 ```
 
 Mỗi mục in `[PASS]` hoặc `[FAIL]`; OSPF cần khoảng 40 giây để hội tụ nên script thử lại nhiều lần. Cuối cùng in `RESULT: PASS` hoặc `RESULT: FAIL` (mã thoát 0 hoặc 1).
@@ -120,7 +118,7 @@ Mỗi mục in `[PASS]` hoặc `[FAIL]`; OSPF cần khoảng 40 giây để hộ
 Khi có `RESULT: PASS`, lưu cấu hình:
 
 ```
-docker compose exec netauto python3 /work/scripts/verify.py --save
+docker compose exec netauto python3 /lab/verify.py --save
 ```
 
 ### 6. Kiểm tra đầu-cuối từ máy trạm (Phần C)
@@ -139,7 +137,7 @@ Kết quả mong đợi: ping thông; trang web có dòng "Nhóm 0224"; tracerou
 2. Chạy `verify.py` và xem mã thoát:
 
 ```
-docker compose exec netauto python3 /work/scripts/verify.py
+docker compose exec netauto python3 /lab/verify.py
 echo $?
 ```
 
@@ -166,8 +164,8 @@ Theo dõi `show ip ospf neighbor` trên R1, chạy `traceroute` trước và sau
 date +%T
 docker compose up -d --force-recreate --no-deps r1
 docker compose exec r1 vtysh -c "show running-config"
-docker compose exec netauto python3 /work/scripts/deploy.py
-docker compose exec netauto python3 /work/scripts/verify.py --save
+docker compose exec netauto python3 /lab/deploy.py
+docker compose exec netauto python3 /lab/verify.py --save
 ```
 
 Cấu hình FRR nằm trong container, không có volume, nên R1 mất cấu hình (không còn `router ospf`) cho tới khi chạy `deploy.py`.

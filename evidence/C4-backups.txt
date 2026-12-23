@@ -1,0 +1,12 @@
+$ docker compose exec netauto python3 /lab/backup.py
+[OK] R1-0224: lab/backups/R1-0224-20261223-010723.cfg
+[OK] R2-0224: lab/backups/R2-0224-20261223-010723.cfg
+[OK] R3-0224: lab/backups/R3-0224-20261223-010723.cfg
+
+$ ls -la scripts/backups/
+R1-0224-20261221-151226.cfg
+R1-0224-20261223-010723.cfg
+R2-0224-20261221-151226.cfg
+R2-0224-20261223-010723.cfg
+R3-0224-20261221-151226.cfg
+R3-0224-20261223-010723.cfg
