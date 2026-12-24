@@ -1,0 +1,88 @@
+=== D1: TRACEROUTE BEFORE DISCONNECT ===
+17:24:39
+traceroute to 10.102.124.138 (10.102.124.138), 30 hops max, 46 byte packets
+ 1  10.102.124.1  0.007 ms  0.003 ms  0.002 ms
+ 2  10.2.24.10  0.002 ms  0.001 ms  0.002 ms
+ 3  10.102.124.138  0.003 ms  0.002 ms  0.002 ms
+
+=== D1: R1 OSPF NEIGHBORS BEFORE ===
+
+Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL
+10.102.24.2       1 Full/DR         38.010s           36.988s 10.2.24.2       eth0:10.2.24.1                       0     0     0
+10.102.24.3       1 Full/DR         32.102s           37.897s 10.2.24.10      eth1:10.2.24.9                       0     0     0
+
+
+=== D1: STARTING CONTINUOUS PING (h1 -> srv3 10.102.124.138) ===
+T_FAULT_DATE=17:24:43
+$ docker network disconnect da3-0224_l13 da3-0224-r1-1
+DISCONNECT_DONE_DATE=17:24:43 (+165ms)
+
+=== D1: POLLING R1 OSPF NEIGHBORS ===
+[DETECTED at 17:24:43, +175ms] 10.102.24.3 vanished from R1 OSPF neighbor:
+
+Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL
+10.102.24.2       1 Full/DR         41.417s           33.582s 10.2.24.2       eth0:10.2.24.1                       1     0     0
+
+=== D1: PING OUTPUT (h1 -> srv3) ===
+PING 10.102.124.138 (10.102.124.138): 56 data bytes
+64 bytes from 10.102.124.138: seq=0 ttl=62 time=0.074 ms
+64 bytes from 10.102.124.138: seq=1 ttl=62 time=0.265 ms
+64 bytes from 10.102.124.138: seq=2 ttl=62 time=0.251 ms
+64 bytes from 10.102.124.138: seq=3 ttl=61 time=0.316 ms
+64 bytes from 10.102.124.138: seq=4 ttl=61 time=0.421 ms
+64 bytes from 10.102.124.138: seq=5 ttl=61 time=0.361 ms
+64 bytes from 10.102.124.138: seq=6 ttl=61 time=0.333 ms
+64 bytes from 10.102.124.138: seq=7 ttl=61 time=0.361 ms
+64 bytes from 10.102.124.138: seq=8 ttl=61 time=0.342 ms
+64 bytes from 10.102.124.138: seq=9 ttl=61 time=0.325 ms
+64 bytes from 10.102.124.138: seq=10 ttl=61 time=0.352 ms
+64 bytes from 10.102.124.138: seq=11 ttl=61 time=0.402 ms
+64 bytes from 10.102.124.138: seq=12 ttl=61 time=0.297 ms
+64 bytes from 10.102.124.138: seq=13 ttl=61 time=0.276 ms
+64 bytes from 10.102.124.138: seq=14 ttl=61 time=0.258 ms
+64 bytes from 10.102.124.138: seq=15 ttl=61 time=0.271 ms
+64 bytes from 10.102.124.138: seq=16 ttl=61 time=0.287 ms
+64 bytes from 10.102.124.138: seq=17 ttl=61 time=0.368 ms
+64 bytes from 10.102.124.138: seq=18 ttl=61 time=0.514 ms
+64 bytes from 10.102.124.138: seq=19 ttl=61 time=0.264 ms
+
+--- 10.102.124.138 ping statistics ---
+20 packets transmitted, 20 packets received, 0% packet loss
+round-trip min/avg/max = 0.074/0.316/0.514 ms
+
+=== D1: TRACEROUTE AFTER DISCONNECT ===
+17:24:59
+traceroute to 10.102.124.138 (10.102.124.138), 30 hops max, 46 byte packets
+ 1  10.102.124.1  0.007 ms  0.003 ms  0.003 ms
+ 2  10.2.24.2  0.005 ms  0.003 ms  0.002 ms
+ 3  10.2.24.18  0.002 ms  0.003 ms  0.001 ms
+ 4  10.102.124.138  0.000 ms  0.001 ms  0.000 ms
+
+=== D1: VERIFY.PY AFTER DISCONNECT ===
+[PASS] R1-0224 hostname: R1-0224
+[FAIL] R1-0224 OSPF neighbors Full: mong đợi ['10.102.24.2', '10.102.24.3'], thực tế ['10.102.24.2'] (thiếu 10.102.24.3)
+[PASS] R1-0224 OSPF route tới loopback R2-0224 (10.102.24.2/32)
+[PASS] R1-0224 OSPF route tới LAN R2-0224 (10.102.124.64/26)
+[PASS] R1-0224 OSPF route tới loopback R3-0224 (10.102.24.3/32)
+[PASS] R1-0224 OSPF route tới LAN R3-0224 (10.102.124.128/26)
+[PASS] R2-0224 hostname: R2-0224
+[PASS] R2-0224 OSPF neighbors Full: 10.102.24.1, 10.102.24.3
+[PASS] R2-0224 OSPF route tới loopback R1-0224 (10.102.24.1/32)
+[PASS] R2-0224 OSPF route tới LAN R1-0224 (10.102.124.0/26)
+[PASS] R2-0224 OSPF route tới loopback R3-0224 (10.102.24.3/32)
+[PASS] R2-0224 OSPF route tới LAN R3-0224 (10.102.124.128/26)
+[PASS] R3-0224 hostname: R3-0224
+[PASS] R3-0224 OSPF neighbors Full: 10.102.24.1, 10.102.24.2
+[PASS] R3-0224 OSPF route tới loopback R1-0224 (10.102.24.1/32)
+[PASS] R3-0224 OSPF route tới LAN R1-0224 (10.102.124.0/26)
+[PASS] R3-0224 OSPF route tới loopback R2-0224 (10.102.24.2/32)
+[PASS] R3-0224 OSPF route tới LAN R2-0224 (10.102.124.64/26)
+RESULT: FAIL
+EXIT_CODE=1
+
+=== D1: R1 OSPF ROUTES TO LAN3 ===
+Routing entry for 10.102.124.128/26
+  Known via "ospf", distance 110, metric 30, best
+  Last update 00:00:19 ago
+  * 10.2.24.2, via eth0, weight 1
+
