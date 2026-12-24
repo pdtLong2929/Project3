@@ -1,0 +1,60 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261224014640
+Username: MAI_MINH\maian
+RunAs User: MAI_MINH\maian
+Configuration Name: 
+Machine: MAI_MINH (Microsoft Windows NT 10.0.22000.0)
+Host Application: C:\WINDOWS\system32\WindowsPowerShell\v1.0\PowerShell.exe
+Process ID: 8944
+PSVersion: 5.1.22000.2538
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.22000.2538
+BuildVersion: 10.0.22000.2538
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is evidence\B-full.txt
+PS C:\Users\maian\onedrive\desktop\project3>
+(base) docker compose exec netauto python3 /lab/deploy.py --dry-run
+
+PS C:\Users\maian\onedrive\desktop\project3>
+(base) docker compose exec netauto python3 /lab/deploy.py
+
+PS C:\Users\maian\onedrive\desktop\project3>
+(base) docker compose exec r1 vtysh -c "show running-config"
+
+PS C:\Users\maian\onedrive\desktop\project3>
+(base) docker compose exec r2 vtysh -c "show running-config"
+
+PS C:\Users\maian\onedrive\desktop\project3>
+(base) docker compose exec r3 vtysh -c "show running-config"
+
+PS C:\Users\maian\onedrive\desktop\project3>
+(base) dir scripts\backups
+
+
+    Directory: C:\Users\maian\onedrive\desktop\project3\scripts\backups
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---l        12/21/2026  10:12 PM            192 R1-0224-20261221-151226.cfg
+-a---l        12/23/2026   8:29 PM            180 R1-0224-20261223-010723.cfg
+-a---l        12/23/2026   9:42 PM            192 R1-0224-20261223-144253.cfg
+-a---l        12/21/2026  10:12 PM            192 R2-0224-20261221-151226.cfg
+-a---l        12/23/2026   8:29 PM            180 R2-0224-20261223-010723.cfg
+-a---l        12/23/2026   9:42 PM            192 R2-0224-20261223-144253.cfg
+-a---l        12/21/2026  10:12 PM            192 R3-0224-20261221-151226.cfg
+-a---l        12/23/2026   8:29 PM            180 R3-0224-20261223-010723.cfg
+-a---l        12/23/2026   9:43 PM            192 R3-0224-20261223-144253.cfg
+
+
+PS C:\Users\maian\onedrive\desktop\project3>
+(base) Stop-Transcript
+**********************
+Windows PowerShell transcript end
+End time: 20261224014654
+**********************
